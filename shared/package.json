@@ -1,0 +1,1 @@
+{"name":"@aio/shared","version":"0.0.0","private":true,"type":"module","exports":{"./constants": "./src/constants.ts", "./protocol":"./src/protocol.ts","./playback":"./src/playback.ts","./youtube":"./src/youtube.ts"},"dependencies":{"zod":"^4.6.7"}}

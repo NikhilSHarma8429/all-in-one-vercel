@@ -1,51 +1,34 @@
-YouTube and Music Clone with Downloader Website
+# All In One
 
-This is a website that aims to replicate the functionality of YouTube and Spotify music streaming services, while also allowing users to download videos and audio files directly from the website.
+Watch YouTube together. Open a room, send the link, and everyone's video plays, pauses and skips at the same moment, with chat and a shared queue.
 
-Features:
+It began as a second-year college project that put YouTube and Spotify search on one site. That version is in `frontend/`.
 
-1. Search for videos and music using keywords
-2. Browse and watch videos or listen to music
-3. Download videos and music files in various formats
-4. Share videos and music with others through social media
+## Run it
 
-Technologies Used:
+Needs Node 24 or newer. Nothing else: development uses an embedded Postgres stored in `server/.data`.
 
-This website is built using a variety of web development technologies, including:
+```
+npm install
+npm run dev
+```
 
->> HTML, CSS, and JavaScript for the frontend
->> Node.js and Express.js for the backend
->> YouTube API for video search and playback
+Open http://127.0.0.1:5173. To try two viewers in one browser, open the second at http://localhost:5173 (separate cookies).
 
-Installation and Usage:
+Search and Google sign-in need keys. Copy `server/.env.example` to `server/.env` and fill them in. Without them, pasted links and guest names work.
 
-To run the website locally, follow these steps:
+## How it fits together
 
-	1. Clone the repository to your local machine
+- `server/`: Fastify, WebSockets and Postgres. `room.ts` holds the rules, `hub.ts` connects sockets to rooms.
+- `web/`: React and Vite. `lib/syncedPlayer.ts` keeps the YouTube player in step.
+- `shared/`: message formats and the playback clock, used by both sides.
 
-	2. Update your Youtube Api key in yt.js file
-		To Get YouTube Api key:
+The server stores "at server time T the video was at second P". Each browser measures its clock difference from the server, works out where the video should be now, and corrects its player when it is more than 0.8 seconds off. Videos stream from YouTube to each viewer, never through this server.
 
-			>> Create a Google account if you don't already have one.
-			>> Go to the Google Developers Console at https://console.developers.google.com/.
-			>> Create a new project by clicking the "Select a project" dropdown in the top navigation bar and then clicking the "New 				Project" button.
-			>> Give your project a name, select the billing account you want to use (if you have one), and click the "Create" button.
-			>> In the left navigation menu, click "APIs & Services" and then click "Dashboard."
-			>> Click the "+ ENABLE APIS AND SERVICES" button.
-			>> Search for "YouTube Data API v3" and click on it.
-			>> Click the "Enable" button.
-			>> In the left navigation menu, click "Credentials."
-			>> Click the "Create Credentials" button and select "API Key."
-			>> Copy the API Key that is generated.
+## Checks
 
-	3. Update your CLIENT_ID and CLIENT_SECRET in spotify.js file
-		To get that:
+`npm test`, `npm run typecheck`, `npm run build`. A commit hook blocks anything that looks like a key.
 
-			>> Create a Spotify developer account if you don't already have one. You can create one at     			https://developer.spotify.com/.		
-			>> Once you have signed up, log in to the Spotify Developer Dashboard at https://developer.spotify.com/dashboard.
-			>> Click on "Create an App" button and fill out the required information, such as App name, Description, and App website.
-			>> Once the app is created, you will be taken to the app's dashboard.
-			>> Scroll down to "Client ID" and "Client Secret" section and click on "Show Client Secret" button.
-			>> Copy and securely store the Client ID and Client Secret.
+## Deploy
 
-	4. You are good to go..just start your live server
+The website runs on a Cloudflare Worker and the API in Docker on a VPS. Steps are in [deploy/README.md](deploy/README.md).

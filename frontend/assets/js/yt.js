@@ -16,7 +16,7 @@ $(document).ready(function () {
   
       search = $("#search").val();
   
-      API_KEY = "AIzaSyDz4nTdf-hY6uQZ-Hi_ah762upvqDmmnUI"; //Your Api key
+      API_KEY = "REVOKED"; //Your Api key
   
       var url = `https://www.googleapis.com/youtube/v3/search?key=${API_KEY}
           &part=snippet&q=${search}&maxResults=${maxResults}&type=video`;

@@ -1,0 +1,64 @@
+# The API and its database on the VPS. See deploy/README.md.
+name: all-in-one
+
+x-common: &common
+  restart: unless-stopped
+  cpu_shares: 256 # low priority: Minecraft and eraikon.com come first
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  api:
+    <<: *common
+    container_name: all-in-one-api
+    build: { context: .., dockerfile: server/Dockerfile }
+    # Docker bypasses the firewall, so never remove 127.0.0.1 here.
+    ports: ["127.0.0.1:8001:8001"]
+    environment:
+      HOST: 0.0.0.0 # inside the container only
+      API_PORT: "8001"
+      DATABASE_URL: postgres://aio:${POSTGRES_PASSWORD:?set it in deploy/.env}@db:5432/aio
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set it in deploy/.env}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      YOUTUBE_DAILY_SEARCHES: ${YOUTUBE_DAILY_SEARCHES:-90}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://nikhilsharma.space}
+      TRUST_CLOUDFLARE: "1"
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/all-in-one/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+    cpus: 0.5
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 100
+    read_only: true
+    cap_drop: [ALL]
+
+  db:
+    <<: *common
+    container_name: all-in-one-db
+    image: postgres:18-alpine
+    # No ports: only the API can reach it.
+    environment:
+      POSTGRES_USER: aio
+      POSTGRES_DB: aio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in deploy/.env}
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "aio"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+    cpus: 0.5
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 100
+    shm_size: 64m
+
+volumes:
+  db:

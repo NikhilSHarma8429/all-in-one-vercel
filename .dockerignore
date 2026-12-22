@@ -1,0 +1,9 @@
+# Only what the API image needs is let in, so keys and local data can't end up in it.
+*
+!package.json
+!package-lock.json
+!web/package.json
+!shared/package.json
+!shared/src
+!server/package.json
+!server/src

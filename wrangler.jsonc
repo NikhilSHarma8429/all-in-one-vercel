@@ -1,0 +1,17 @@
+// The website on Cloudflare. Workers Builds runs "npm run build", then "npx wrangler deploy".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "all-in-one",
+  "main": "web/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // A route, not a custom domain: it relies on the existing "AAAA @ 100::" DNS record.
+  "routes": [{ "pattern": "nikhilsharma.space/all-in-one*", "zone_name": "nikhilsharma.space" }],
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    // Pages go through worker.js; scripts, styles and fonts are served directly.
+    "run_worker_first": ["/all-in-one*", "!/all-in-one/assets/*"]
+  }
+}

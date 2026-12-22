@@ -1,5 +1,5 @@
-const CLIENT_ID="7e9893a8043d4a809cee8c24a6e513a1" //Your Client id
-const CLIENT_SECRET="d1d255cd13f343b4ab8693d2fb07a62b" //Your client Secret
+const CLIENT_ID="REVOKED" //Your Client id
+const CLIENT_SECRET="REVOKED" //Your client Secret
 async function A(b){
     var authParameters={
         method:'POST',
